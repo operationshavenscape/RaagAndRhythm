@@ -1,11 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { Course, Enrollment, Attendance, AppSettings, Product, Order, Coupon } from '../types';
-import { Book, Award, Share2, Guitar, CheckCircle, Clock, Share, Video, Lock, User as UserIcon, X, Mail, Phone as PhoneIcon, IndianRupee, Download, Camera, ShoppingBag, Truck, MapPin, Tag, FileText, BookOpen, Package } from 'lucide-react';
+import { Book, Award, Share2, Guitar, CheckCircle, Clock, Share, Video, Lock, User as UserIcon, X, Mail, Phone as PhoneIcon, IndianRupee, Download, Camera, ShoppingBag, Truck, MapPin, Tag, FileText, BookOpen, Package, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 import { motion } from 'motion/react';
+import { InstrumentShowcase } from '../components/InstrumentShowcase';
 
 export const StudentDashboard: React.FC = () => {
   const { user, token, login } = useAuth();
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [view, setView] = useState<'browse' | 'my-courses' | 'group' | 'referral' | 'profile' | 'contact' | 'store' | 'notes' | 'my-orders'>('browse');
   const [courses, setCourses] = useState<Course[]>([]);
   const [myEnrollments, setMyEnrollments] = useState<Enrollment[]>([]);
@@ -342,29 +344,48 @@ export const StudentDashboard: React.FC = () => {
   };
 
   return (
-    <div className="p-6 max-w-7xl mx-auto flex flex-col lg:flex-row gap-8">
-      <div className="w-full lg:w-64 shrink-0">
-        <header className="mb-8">
-          <h1 className="text-4xl font-black text-[#3D3A35] tracking-tighter mb-2">
-            Hello, <span className="music-gradient-text">{user?.name}</span>!
-          </h1>
-          <p className="text-[#7C756D] font-medium tracking-wide">Ready to master the strings today?</p>
-        </header>
-
-        <div className="flex flex-col gap-2">
-          <NavBtn active={view === 'browse'} onClick={() => setView('browse')} icon={<Book className="w-4 h-4" />} label="Browse Courses" />
-          <NavBtn active={view === 'my-courses'} onClick={() => setView('my-courses')} icon={<Award className="w-4 h-4" />} label="My Learning" />
-          <NavBtn active={view === 'group'} onClick={() => setView('group')} icon={<Video className="w-4 h-4" />} label="Group Classes" />
-          <NavBtn active={view === 'notes'} onClick={() => setView('notes')} icon={<BookOpen className="w-4 h-4" />} label="Notes" />
-          <NavBtn active={view === 'store'} onClick={() => setView('store')} icon={<ShoppingBag className="w-4 h-4" />} label="Store" />
-          <NavBtn active={view === 'my-orders'} onClick={() => setView('my-orders')} icon={<Package className="w-4 h-4" />} label="My Orders" />
-          <NavBtn active={view === 'referral'} onClick={() => setView('referral')} icon={<Share2 className="w-4 h-4" />} label="Refer & Earn" />
-          <NavBtn active={view === 'contact'} onClick={() => setView('contact')} icon={<Mail className="w-4 h-4" />} label="Contact Us" />
-          <NavBtn active={view === 'profile'} onClick={() => setView('profile')} icon={<UserIcon className="w-4 h-4" />} label="My Profile" />
+    <div className={`dashboard-shell ${sidebarCollapsed ? 'collapsed' : ''}`}>
+      <aside className="dashboard-sidebar">
+        <div className="dashboard-sidebar-inner">
+          <div className="flex items-center justify-between gap-3 mb-8">
+            <div className="min-w-0">
+              <h1 className="dashboard-sidebar-title text-xl font-black tracking-tighter leading-tight">Student Panel</h1>
+              <p className="dashboard-sidebar-subtitle text-[10px] font-black uppercase tracking-[0.28em] mt-1">Learning studio</p>
+            </div>
+            <button className="sidebar-toggle shrink-0" onClick={() => setSidebarCollapsed(!sidebarCollapsed)} title="Retract side panel">
+              {sidebarCollapsed ? <PanelLeftOpen className="w-5 h-5" /> : <PanelLeftClose className="w-5 h-5" />}
+            </button>
+          </div>
+          <div className="dashboard-nav no-scrollbar flex-1">
+            <NavBtn active={view === 'browse'} onClick={() => setView('browse')} icon={<Book className="w-4 h-4" />} label="Browse Courses" />
+            <NavBtn active={view === 'my-courses'} onClick={() => setView('my-courses')} icon={<Award className="w-4 h-4" />} label="My Learning" />
+            <NavBtn active={view === 'group'} onClick={() => setView('group')} icon={<Video className="w-4 h-4" />} label="Group Classes" />
+            <NavBtn active={view === 'notes'} onClick={() => setView('notes')} icon={<BookOpen className="w-4 h-4" />} label="Notes" />
+            <NavBtn active={view === 'store'} onClick={() => setView('store')} icon={<ShoppingBag className="w-4 h-4" />} label="Store" />
+            <NavBtn active={view === 'my-orders'} onClick={() => setView('my-orders')} icon={<Package className="w-4 h-4" />} label="My Orders" />
+            <NavBtn active={view === 'referral'} onClick={() => setView('referral')} icon={<Share2 className="w-4 h-4" />} label="Refer & Earn" />
+            <NavBtn active={view === 'contact'} onClick={() => setView('contact')} icon={<Mail className="w-4 h-4" />} label="Contact Us" />
+            <NavBtn active={view === 'profile'} onClick={() => setView('profile')} icon={<UserIcon className="w-4 h-4" />} label="My Profile" />
+          </div>
         </div>
-      </div>
+      </aside>
 
-      <div className="flex-grow min-w-0">
+      <main className="dashboard-main">
+        <header className="dashboard-hero grid grid-cols-1 lg:grid-cols-[1fr_360px] gap-6 items-center">
+          <div>
+            <p className="text-[10px] text-[#D4A373] font-black uppercase tracking-[0.36em] mb-3">Traditional student dashboard</p>
+            <h1 className="text-4xl md:text-5xl font-black text-[#3D3A35] tracking-tighter mb-3">
+              Hello, <span className="music-gradient-text">{user?.name}</span>!
+            </h1>
+            <p className="text-[#7C756D] font-medium tracking-wide">Browse courses, track learning, download certificates and stay connected with your academy.</p>
+          </div>
+          <div className="dashboard-hero-art">
+            <img src="/instruments/sitar.svg" alt="Sitar dashboard art" />
+          </div>
+        </header>
+        <InstrumentShowcase />
+
+      <div className="min-w-0 mt-8">
         <motion.div key={view} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
         {view === 'browse' && (
           <div className="space-y-12">
@@ -1373,18 +1394,18 @@ export const StudentDashboard: React.FC = () => {
           </motion.div>
         </div>
       )}
+      </main>
     </div>
   );
 };
 
 const NavBtn = ({ active, onClick, icon, label }: any) => (
   <button
+    data-active={active ? 'true' : 'false'}
     onClick={onClick}
-    className={`flex items-center gap-2 px-6 py-3 rounded-2xl font-black text-xs uppercase tracking-wider transition-all whitespace-nowrap ${
-      active ? 'bg-[#D4A373] text-[#3D3A35] shadow-xl shadow-[#D4A373]/20' : 'bg-[#FDFBF7]/5 text-[#7C756D] hover:text-[#3D3A35] border border-[#E5E0D8]'
-    }`}
+    className={`flex items-center gap-3 px-5 py-3.5 rounded-2xl font-black text-xs uppercase tracking-wider transition-all whitespace-nowrap ${active ? 'active' : ''}`}
   >
     {icon}
-    {label}
+    <span className="sidebar-label">{label}</span>
   </button>
 );

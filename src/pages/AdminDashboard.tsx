@@ -1,11 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { Course, Enrollment, AppSettings, User, Product, Order, Coupon } from '../types';
-import { Users, BookOpen, Settings, CheckCircle, Clock, CreditCard, TrendingDown, TrendingUp, ShieldCheck, UserPlus, Search, Eye, X, Lock, LayoutDashboard, IndianRupee, Calendar, Mail, Phone, Trash2, RefreshCw, History as HistoryIcon, User as UserIcon, ShoppingBag, Tag, Package, MapPin, Edit } from 'lucide-react';
+import { Users, BookOpen, Settings, CheckCircle, Clock, CreditCard, TrendingDown, TrendingUp, ShieldCheck, UserPlus, Search, Eye, X, Lock, LayoutDashboard, IndianRupee, Calendar, Mail, Phone, Trash2, RefreshCw, History as HistoryIcon, User as UserIcon, ShoppingBag, Tag, Package, MapPin, Edit, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 import { motion } from 'motion/react';
+import { InstrumentShowcase } from '../components/InstrumentShowcase';
 
 export const AdminDashboard: React.FC = () => {
   const { token, user, login } = useAuth();
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [activeTab, setActiveTab] = useState<'dashboard' | 'courses' | 'pending' | 'enrolled' | 'approvals' | 'teachers' | 'expenses' | 'admins' | 'settings' | 'profile' | 'students' | 'calls' | 'signups' | 'password-requests' | 'store'>('dashboard');
   const [courses, setCourses] = useState<Course[]>([]);
   const [pending, setPending] = useState<Enrollment[]>([]);
@@ -394,54 +396,73 @@ export const AdminDashboard: React.FC = () => {
   const totalExpenses = expenses.reduce((sum, e) => sum + e.amount, 0);
 
   return (
-    <div className="p-6 max-w-7xl mx-auto">
-      <header className="mb-12 flex flex-col md:flex-row md:items-center justify-between gap-6">
-        <div>
-          <h1 className="text-4xl font-black text-[#3D3A35] tracking-tighter mb-2">
-            राग & Rhythm <span className="music-gradient-text">Admin</span>
-          </h1>
-          <p className="text-[#7C756D] font-medium tracking-wide">राग & Rhythm Academy Management</p>
+    <div className={`dashboard-shell ${sidebarCollapsed ? 'collapsed' : ''}`}>
+      <aside className="dashboard-sidebar">
+        <div className="dashboard-sidebar-inner">
+          <div className="flex items-center justify-between gap-3 mb-8">
+            <div className="min-w-0">
+              <h1 className="dashboard-sidebar-title text-xl font-black tracking-tighter leading-tight">राग & Rhythm</h1>
+              <p className="dashboard-sidebar-subtitle text-[10px] font-black uppercase tracking-[0.28em] mt-1">Admin control</p>
+            </div>
+            <button className="sidebar-toggle shrink-0" onClick={() => setSidebarCollapsed(!sidebarCollapsed)} title="Retract side panel">
+              {sidebarCollapsed ? <PanelLeftOpen className="w-5 h-5" /> : <PanelLeftClose className="w-5 h-5" />}
+            </button>
+          </div>
+
+          <div className="dashboard-nav no-scrollbar flex-1">
+            <TabButton active={activeTab === 'dashboard'} onClick={() => setActiveTab('dashboard')} icon={<LayoutDashboard className="w-4 h-4" />} label="Dashboard" />
+            <TabButton active={activeTab === 'signups'} onClick={() => setActiveTab('signups')} icon={<UserPlus className="w-4 h-4" />} label="Signups" count={allUsers.length} />
+            <TabButton active={activeTab === 'students'} onClick={() => setActiveTab('students')} icon={<Users className="w-4 h-4" />} label="Students" count={students.length} />
+            <TabButton active={activeTab === 'teachers'} onClick={() => setActiveTab('teachers')} icon={<ShieldCheck className="w-4 h-4" />} label="Teachers" count={teachers.length} />
+            <TabButton active={activeTab === 'approvals'} onClick={() => setActiveTab('approvals')} icon={<CheckCircle className="w-4 h-4" />} label="Approvals" count={unapprovedUsers.length} />
+            <TabButton active={activeTab === 'courses'} onClick={() => setActiveTab('courses')} icon={<BookOpen className="w-4 h-4" />} label="Courses" count={courses.length} />
+            <TabButton active={activeTab === 'pending'} onClick={() => setActiveTab('pending')} icon={<Clock className="w-4 h-4" />} label="Pending" count={pending.length} />
+            <TabButton active={activeTab === 'enrolled'} onClick={() => setActiveTab('enrolled')} icon={<Users className="w-4 h-4" />} label="Current Enrollments" count={paymentRecords.length} />
+            <TabButton active={activeTab === 'expenses'} onClick={() => setActiveTab('expenses')} icon={<TrendingDown className="w-4 h-4" />} label="Expenses" />
+            <TabButton active={activeTab === 'admins'} onClick={() => setActiveTab('admins')} icon={<UserPlus className="w-4 h-4" />} label="Manage Admins" />
+            <TabButton active={activeTab === 'calls'} onClick={() => setActiveTab('calls')} icon={<Phone className="w-4 h-4" />} label="Call Us" count={callRequests.length} />
+            <TabButton active={activeTab === 'password-requests'} onClick={() => setActiveTab('password-requests')} icon={<Lock className="w-4 h-4" />} label="Password Resets" count={passwordRequests.length} />
+            <TabButton active={activeTab === 'store'} onClick={() => setActiveTab('store')} icon={<ShoppingBag className="w-4 h-4" />} label="Store" />
+            <TabButton active={activeTab === 'settings'} onClick={() => setActiveTab('settings')} icon={<Settings className="w-4 h-4" />} label="Settings" />
+            <TabButton active={activeTab === 'profile'} onClick={() => setActiveTab('profile')} icon={<Lock className="w-4 h-4" />} label="Profile" />
+          </div>
         </div>
-        <div className="flex gap-4">
-          <div className="glass-card px-6 py-3 rounded-2xl border-[#D4A373]/20">
+      </aside>
+
+      <main className="dashboard-main">
+        <header className="dashboard-hero grid grid-cols-1 lg:grid-cols-[1fr_360px] gap-6 items-center">
+          <div>
+            <p className="text-[10px] text-[#D4A373] font-black uppercase tracking-[0.36em] mb-3">Traditional academy dashboard</p>
+            <h1 className="text-4xl md:text-5xl font-black text-[#3D3A35] tracking-tighter mb-3">
+              राग & Rhythm <span className="music-gradient-text">Admin</span>
+            </h1>
+            <p className="text-[#7C756D] font-medium tracking-wide">Manage admissions, classes, payments, store, teachers and student growth from one premium control room.</p>
+          </div>
+          <div className="dashboard-hero-art">
+            <img src="/instruments/tabla.svg" alt="Tabla dashboard art" />
+          </div>
+        </header>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+          <div className="glass-card px-6 py-4 rounded-3xl border-[#D4A373]/20">
             <p className="text-[10px] text-[#D4A373] font-black uppercase tracking-widest mb-1">Total Revenue</p>
-            <p className="text-2xl font-black text-[#3D3A35]">₹{totalRevenue}</p>
+            <p className="text-3xl font-black text-[#3D3A35]">₹{totalRevenue}</p>
           </div>
-          <div className="glass-card px-6 py-3 rounded-2xl border-red-500/20">
+          <div className="glass-card px-6 py-4 rounded-3xl border-red-500/20">
             <p className="text-[10px] text-red-400 font-black uppercase tracking-widest mb-1">Total Expenses</p>
-            <p className="text-2xl font-black text-[#3D3A35]">₹{totalExpenses}</p>
+            <p className="text-3xl font-black text-[#3D3A35]">₹{totalExpenses}</p>
           </div>
         </div>
-      </header>
 
-      {message && (
-        <motion.div 
-          initial={{ opacity: 0, y: -10 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="bg-[#D4A373]/10 border border-[#D4A373]/20 text-[#D4A373] p-4 rounded-2xl text-xs font-black uppercase tracking-widest mb-8 text-center"
-        >
-          {message}
-        </motion.div>
-      )}
-
-      <div className="flex gap-3 mb-12 overflow-x-auto pb-4 no-scrollbar">
-        <TabButton active={activeTab === 'dashboard'} onClick={() => setActiveTab('dashboard')} icon={<LayoutDashboard className="w-4 h-4" />} label="Dashboard" />
-        <TabButton active={activeTab === 'signups'} onClick={() => setActiveTab('signups')} icon={<UserPlus className="w-4 h-4" />} label="Signups" count={allUsers.length} />
-        <TabButton active={activeTab === 'students'} onClick={() => setActiveTab('students')} icon={<Users className="w-4 h-4" />} label="Students" count={students.length} />
-        <TabButton active={activeTab === 'teachers'} onClick={() => setActiveTab('teachers')} icon={<ShieldCheck className="w-4 h-4" />} label="Teachers" count={teachers.length} />
-        <TabButton active={activeTab === 'approvals'} onClick={() => setActiveTab('approvals')} icon={<CheckCircle className="w-4 h-4" />} label="Approvals" count={unapprovedUsers.length} />
-        <TabButton active={activeTab === 'courses'} onClick={() => setActiveTab('courses')} icon={<BookOpen className="w-4 h-4" />} label="Courses" count={courses.length} />
-        <TabButton active={activeTab === 'pending'} onClick={() => setActiveTab('pending')} icon={<Clock className="w-4 h-4" />} label="Pending" count={pending.length} />
-        <TabButton active={activeTab === 'enrolled'} onClick={() => setActiveTab('enrolled')} icon={<Users className="w-4 h-4" />} label="Current Enrollments" count={paymentRecords.length} />
-        <TabButton active={activeTab === 'expenses'} onClick={() => setActiveTab('expenses')} icon={<TrendingDown className="w-4 h-4" />} label="Expenses" />
-        <TabButton active={activeTab === 'admins'} onClick={() => setActiveTab('admins')} icon={<UserPlus className="w-4 h-4" />} label="Manage Admins" />
-        <TabButton active={activeTab === 'calls'} onClick={() => setActiveTab('calls')} icon={<Phone className="w-4 h-4" />} label="Call Us" count={callRequests.length} />
-        <TabButton active={activeTab === 'password-requests'} onClick={() => setActiveTab('password-requests')} icon={<Lock className="w-4 h-4" />} label="Password Resets" count={passwordRequests.length} />
-        <TabButton active={activeTab === 'store'} onClick={() => setActiveTab('store')} icon={<ShoppingBag className="w-4 h-4" />} label="Store" />
-        <TabButton active={activeTab === 'settings'} onClick={() => setActiveTab('settings')} icon={<Settings className="w-4 h-4" />} label="Settings" />
-        <TabButton active={activeTab === 'profile'} onClick={() => setActiveTab('profile')} icon={<Lock className="w-4 h-4" />} label="Profile" />
-      </div>
-
+        {message && (
+          <motion.div 
+            initial={{ opacity: 0, y: -10 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="bg-[#D4A373]/10 border border-[#D4A373]/20 text-[#7A1F1F] p-4 rounded-2xl text-xs font-black uppercase tracking-widest mb-8 text-center"
+          >
+            {message}
+          </motion.div>
+        )}
       <motion.div
         key={activeTab}
         initial={{ opacity: 0, y: 10 }}
@@ -751,6 +772,26 @@ export const AdminDashboard: React.FC = () => {
               <StatCard icon={<Users className="w-6 h-6 text-[#5A5A40]" />} label="Total Students" value={stats.totalStudents} color="bg-[#5A5A40]" />
               <StatCard icon={<ShieldCheck className="w-6 h-6 text-[#D4A373]" />} label="Active Teachers" value={stats.totalTeachers} color="bg-[#D4A373]" />
               <StatCard icon={<UserPlus className="w-6 h-6 text-[#D4A373]" />} label="Total Signups" value={stats.totalSignups} color="bg-[#D4A373]" />
+            </div>
+
+            <div className="grid grid-cols-1 xl:grid-cols-[1.25fr_0.75fr] gap-8">
+              <div className="dashboard-chart-card">
+                <div className="flex justify-between items-start mb-6">
+                  <div>
+                    <p className="text-[10px] text-[#D4A373] font-black uppercase tracking-[0.34em]">Performance overview</p>
+                    <h3 className="text-2xl font-black text-[#3D3A35] tracking-tighter">Academy growth graph</h3>
+                  </div>
+                  <TrendingUp className="w-6 h-6 text-[#7A1F1F]" />
+                </div>
+                <div className="chart-bars">
+                  {[stats.totalStudents || 12, stats.weeklyClasses || 8, stats.totalTeachers || 4, pending.length || 2, paymentRecords.length || 6].map((value, index) => (
+                    <div key={index} className="chart-bar" style={{ height: `${Math.min(100, 24 + Number(value) * 8)}%` }}>
+                      <span>{['Students','Classes','Teachers','Pending','Payments'][index]}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+              <InstrumentShowcase compact />
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
@@ -1873,20 +1914,22 @@ export const AdminDashboard: React.FC = () => {
           </motion.div>
         </div>
       )}
+      </main>
     </div>
   );
 };
 
 const TabButton = ({ active, onClick, icon, label, count }: any) => (
   <button
+    data-active={active ? 'true' : 'false'}
     onClick={onClick}
-    className={`flex items-center gap-2 px-6 py-3 rounded-2xl font-black text-xs uppercase tracking-wider transition-all whitespace-nowrap ${
-      active ? 'bg-[#D4A373] text-[#3D3A35] shadow-xl shadow-[#D4A373]/20' : 'bg-[#FDFBF7]/5 text-[#7C756D] hover:text-[#3D3A35] border border-[#E5E0D8]'
+    className={`flex items-center gap-3 px-5 py-3.5 rounded-2xl font-black text-xs uppercase tracking-wider transition-all whitespace-nowrap ${
+      active ? 'active' : ''
     }`}
   >
     {icon}
-    {label}
-    {count !== undefined && <span className={`ml-2 px-2 py-0.5 rounded-full text-[10px] ${active ? 'bg-[#FDFBF7]/20 text-[#3D3A35]' : 'bg-[#FDFBF7]/10 text-[#7C756D]'}`}>{count}</span>}
+    <span className="sidebar-label">{label}</span>
+    {count !== undefined && <span className={`sidebar-count ml-auto px-2 py-0.5 rounded-full text-[10px] bg-[#FFF8E7]/20`}>{count}</span>}
   </button>
 );
 

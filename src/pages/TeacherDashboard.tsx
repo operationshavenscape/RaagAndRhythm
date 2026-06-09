@@ -1,11 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { Course, Enrollment, Attendance } from '../types';
-import { Users, Calendar, History, CheckCircle, XCircle, MessageSquare, Video, Clock, Lock, Phone, FileText, Trash2, BookOpen } from 'lucide-react';
+import { Users, Calendar, History, CheckCircle, XCircle, MessageSquare, Video, Clock, Lock, Phone, FileText, Trash2, BookOpen, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 import { motion } from 'motion/react';
+import { InstrumentShowcase } from '../components/InstrumentShowcase';
 
 export const TeacherDashboard: React.FC = () => {
   const { token, user, login } = useAuth();
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [activeTab, setActiveTab] = useState<'classes' | 'attendance' | 'one-to-one' | 'group' | 'profile' | 'contact' | 'notes'>('classes');
   const [myCourses, setMyCourses] = useState<Course[]>([]);
   const [enrollments, setEnrollments] = useState<Enrollment[]>([]);
@@ -256,25 +258,44 @@ export const TeacherDashboard: React.FC = () => {
   };
 
   return (
-    <div className="p-6 max-w-7xl mx-auto">
-      <header className="mb-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
-        <div>
-          <h1 className="text-4xl font-black text-[#3D3A35] tracking-tighter mb-2">
-            राग & Rhythm <span className="music-gradient-text">Teacher</span>
-          </h1>
-          <p className="text-[#7C756D] font-medium tracking-wide">Manage your students and sessions</p>
+    <div className={`dashboard-shell ${sidebarCollapsed ? 'collapsed' : ''}`}>
+      <aside className="dashboard-sidebar">
+        <div className="dashboard-sidebar-inner">
+          <div className="flex items-center justify-between gap-3 mb-8">
+            <div className="min-w-0">
+              <h1 className="dashboard-sidebar-title text-xl font-black tracking-tighter leading-tight">Teacher Panel</h1>
+              <p className="dashboard-sidebar-subtitle text-[10px] font-black uppercase tracking-[0.28em] mt-1">Classes & learning</p>
+            </div>
+            <button className="sidebar-toggle shrink-0" onClick={() => setSidebarCollapsed(!sidebarCollapsed)} title="Retract side panel">
+              {sidebarCollapsed ? <PanelLeftOpen className="w-5 h-5" /> : <PanelLeftClose className="w-5 h-5" />}
+            </button>
+          </div>
+          <div className="dashboard-nav no-scrollbar flex-1">
+            <TabButton active={activeTab === 'classes'} onClick={() => setActiveTab('classes')} icon={<Users className="w-4 h-4" />} label="My Students" />
+            <TabButton active={activeTab === 'attendance'} onClick={() => setActiveTab('attendance')} icon={<Calendar className="w-4 h-4" />} label="Attendance" />
+            <TabButton active={activeTab === 'one-to-one'} onClick={() => setActiveTab('one-to-one')} icon={<Video className="w-4 h-4" />} label="1-to-1 Classes" />
+            <TabButton active={activeTab === 'group'} onClick={() => setActiveTab('group')} icon={<Users className="w-4 h-4" />} label="Group Classes" />
+            <TabButton active={activeTab === 'notes'} onClick={() => setActiveTab('notes')} icon={<BookOpen className="w-4 h-4" />} label="Notes" />
+            <TabButton active={activeTab === 'contact'} onClick={() => setActiveTab('contact')} icon={<MessageSquare className="w-4 h-4" />} label="Contact" />
+            <TabButton active={activeTab === 'profile'} onClick={() => setActiveTab('profile')} icon={<Lock className="w-4 h-4" />} label="Profile" />
+          </div>
         </div>
-      </header>
+      </aside>
 
-      <div className="flex gap-3 mb-12 overflow-x-auto pb-4 no-scrollbar">
-        <TabButton active={activeTab === 'classes'} onClick={() => setActiveTab('classes')} icon={<Users className="w-4 h-4" />} label="My Students" />
-        <TabButton active={activeTab === 'attendance'} onClick={() => setActiveTab('attendance')} icon={<Calendar className="w-4 h-4" />} label="Attendance" />
-        <TabButton active={activeTab === 'one-to-one'} onClick={() => setActiveTab('one-to-one')} icon={<Video className="w-4 h-4" />} label="1-to-1 Classes" />
-        <TabButton active={activeTab === 'group'} onClick={() => setActiveTab('group')} icon={<Users className="w-4 h-4" />} label="Group Classes" />
-        <TabButton active={activeTab === 'notes'} onClick={() => setActiveTab('notes')} icon={<BookOpen className="w-4 h-4" />} label="Notes" />
-        <TabButton active={activeTab === 'contact'} onClick={() => setActiveTab('contact')} icon={<MessageSquare className="w-4 h-4" />} label="Contact" />
-        <TabButton active={activeTab === 'profile'} onClick={() => setActiveTab('profile')} icon={<Lock className="w-4 h-4" />} label="Profile" />
-      </div>
+      <main className="dashboard-main">
+        <header className="dashboard-hero grid grid-cols-1 lg:grid-cols-[1fr_360px] gap-6 items-center">
+          <div>
+            <p className="text-[10px] text-[#D4A373] font-black uppercase tracking-[0.36em] mb-3">Traditional teacher dashboard</p>
+            <h1 className="text-4xl md:text-5xl font-black text-[#3D3A35] tracking-tighter mb-3">
+              राग & Rhythm <span className="music-gradient-text">Teacher</span>
+            </h1>
+            <p className="text-[#7C756D] font-medium tracking-wide">Manage students, attendance, notes, certificates and live class sessions with the same premium layout.</p>
+          </div>
+          <div className="dashboard-hero-art">
+            <img src="/instruments/guitar.svg" alt="Guitar dashboard art" />
+          </div>
+        </header>
+        <InstrumentShowcase />
 
       <motion.div
         key={activeTab}
@@ -938,19 +959,19 @@ export const TeacherDashboard: React.FC = () => {
           </motion.div>
         </div>
       )}
+      </main>
     </div>
   );
 };
 
 const TabButton = ({ active, onClick, icon, label, count }: any) => (
   <button
+    data-active={active ? 'true' : 'false'}
     onClick={onClick}
-    className={`flex items-center gap-2 px-6 py-3 rounded-2xl font-black text-xs uppercase tracking-widest transition-all whitespace-nowrap ${
-      active ? 'bg-[#FDFBF7] text-stone-900 shadow-xl shadow-white/10' : 'text-[#7C756D] hover:text-[#3D3A35]'
-    }`}
+    className={`flex items-center gap-3 px-5 py-3.5 rounded-2xl font-black text-xs uppercase tracking-wider transition-all whitespace-nowrap ${active ? 'active' : ''}`}
   >
     {icon}
-    {label}
-    {count !== undefined && <span className={`ml-2 px-2 py-0.5 rounded-full text-[10px] ${active ? 'bg-[#EAE5DE]/10 text-stone-900' : 'bg-[#FDFBF7]/10 text-[#7C756D]'}`}>{count}</span>}
+    <span className="sidebar-label">{label}</span>
+    {count !== undefined && <span className="sidebar-count ml-auto px-2 py-0.5 rounded-full text-[10px] bg-[#FFF8E7]/20">{count}</span>}
   </button>
 );

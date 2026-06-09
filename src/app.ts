@@ -350,13 +350,48 @@ app.use((req, res, next) => {
 
 
 // Health/setup route: open /api/health once after deployment to confirm Turso tables are created.
+// It returns a visible HTML page instead of a blank/unstyled JSON screen, so it is easy to verify in Chrome.
 app.get('/api/health', async (_req, res) => {
   try {
     await dbInitPromise;
     const tables = await getDb().execute(`SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name`);
-    res.json({ ok: true, message: 'Database initialized', tables: tables.rows.map((r: any) => r.name) });
+    const tableNames = tables.rows.map((r: any) => r.name);
+    const usingTurso = Boolean(process.env.TURSO_DATABASE_URL && process.env.TURSO_AUTH_TOKEN);
+    const status = {
+      ok: true,
+      message: 'Raag & Rhythm Academy API is working. Database initialized.',
+      database: usingTurso ? 'Turso connected' : 'Local fallback database used - set TURSO_DATABASE_URL and TURSO_AUTH_TOKEN in deployment env vars',
+      tableCount: tableNames.length,
+      tables: tableNames
+    };
+
+    res.setHeader('Content-Type', 'text/html; charset=utf-8');
+    res.status(200).send(`<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>API Health - राग & Rhythm Academy</title>
+  <style>
+    body{margin:0;font-family:Arial, sans-serif;background:#FDFBF7;color:#3D3A35;padding:32px;}
+    .card{max-width:900px;margin:auto;background:#fff;border:1px solid #E5E0D8;border-radius:18px;padding:28px;box-shadow:0 12px 32px rgba(61,58,53,.08)}
+    h1{margin:0 0 10px;color:#3D3A35}.ok{color:#5A5A40;font-weight:700}.warn{color:#D4A373;font-weight:700}
+    code,pre{background:#EAE5DE;border:1px solid #E5E0D8;border-radius:12px;padding:14px;display:block;white-space:pre-wrap;overflow:auto}
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>राग & Rhythm Academy API Health</h1>
+    <p class="ok">✅ API route is working.</p>
+    <p class="${usingTurso ? 'ok' : 'warn'}">${status.database}</p>
+    <p><strong>Tables found:</strong> ${tableNames.length}</p>
+    <pre>${JSON.stringify(status, null, 2)}</pre>
+  </div>
+</body>
+</html>`);
   } catch (error: any) {
-    res.status(500).json({ ok: false, error: error.message || 'Database initialization failed' });
+    res.setHeader('Content-Type', 'text/html; charset=utf-8');
+    res.status(500).send(`<h1>API Health Failed</h1><pre>${String(error.message || error)}</pre>`);
   }
 });
 
