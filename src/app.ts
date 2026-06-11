@@ -24,7 +24,7 @@ function getDb() {
     // Fallback for local dev or if env var is missing/empty
     if (!url || url.trim() === '') {
       console.warn('TURSO_DATABASE_URL is missing. Using local file fallback.');
-      url = process.env.VERCEL ? 'file:/tmp/raag-rhythm-local.db' : 'file:local.db';
+      url = 'file:local.db';
     }
 
     // Ensure URL has a valid protocol
@@ -349,30 +349,14 @@ app.use((req, res, next) => {
 });
 
 
-// Health/setup route: open /api/health after deployment to confirm the API and database initialization.
+// Health/setup route: open /api/health once after deployment to confirm Turso tables are created.
 app.get('/api/health', async (_req, res) => {
   try {
     await dbInitPromise;
     const tables = await getDb().execute(`SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name`);
-    const tableNames = tables.rows.map((r: any) => r.name);
-    const usingTurso = Boolean(process.env.TURSO_DATABASE_URL && process.env.TURSO_AUTH_TOKEN);
-
-    return res.status(200).json({
-      ok: true,
-      status: 'healthy',
-      message: 'Raag & Rhythm Academy API is working. Database initialized.',
-      database: usingTurso ? 'Turso connected' : 'Local fallback database used - set TURSO_DATABASE_URL and TURSO_AUTH_TOKEN in Vercel',
-      tableCount: tableNames.length,
-      tables: tableNames
-    });
+    res.json({ ok: true, message: 'Database initialized', tables: tables.rows.map((r: any) => r.name) });
   } catch (error: any) {
-    console.error('Health check failed:', error);
-    return res.status(500).json({
-      ok: false,
-      status: 'error',
-      error: 'API health check failed',
-      details: String(error?.message || error)
-    });
+    res.status(500).json({ ok: false, error: error.message || 'Database initialization failed' });
   }
 });
 
@@ -431,8 +415,7 @@ app.post('/api/auth/register', async (req, res) => {
 });
 
 app.post('/api/auth/login', async (req, res) => {
-  const email = req.body.email || req.body.username || req.body.userId;
-  const { password } = req.body;
+  const { email, password } = req.body;
   try {
     console.log('Login attempt for:', email);
     const client = getDb();
