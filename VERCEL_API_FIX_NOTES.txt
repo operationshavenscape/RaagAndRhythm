@@ -1,3 +1,0 @@
-Vercel API import fix applied.
-Changed api/index.ts import to include .ts extension so Vercel can resolve src/app.ts.
-Checks run locally: npm run lint, npm run build, /api/health 200, /api/auth/login returned JSON.
